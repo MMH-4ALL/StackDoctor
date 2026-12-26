@@ -117,7 +117,7 @@ Wide terminals show categories, findings, and the issue inspector together. Medi
 
 | Area | Checks |
 | --- | --- |
-| Node.js | `package.json`, runtime availability, `engines.node`, numeric `.nvmrc`/`.node-version`, declared package manager and version, conflicting/missing lockfiles, npm lockfile syntax/version, presence of direct and development package manifests in local `node_modules` |
+| Node.js | `package.json`, runtime availability, `engines.node`, `engines.npm` when npm is selected and its version is known, numeric `.nvmrc`/`.node-version`, declared package manager and version, conflicting/missing lockfiles, npm lockfile syntax/version, presence of direct and development package manifests in local `node_modules` |
 | Python | Python availability, `requires-python`, numeric `.python-version`, common requirement rules, missing/mismatched local `.dist-info` packages, local `.venv`/`venv`, `pyproject.toml`/`Pipfile` syntax, availability of uv/Poetry/Pipenv when their files are present |
 | Go | Go availability, minimum/toolchain version, `go.mod`/`go.work` syntax, missing in-project local replacements and workspace directories, external-path notices, missing checksum/vendor metadata |
 | Rust | rustc/Cargo availability, minimum/compiler edition requirements, numeric toolchain pins, `Cargo.toml`/`Cargo.lock` syntax, missing in-project path dependencies, external-path notices, missing lockfile |
@@ -141,6 +141,7 @@ See [SECURITY.md](SECURITY.md) for the threat model and private reporting proces
 
 - A scan covers one selected project root. Monorepo/workspace members must be selected individually.
 - Go and Rust global caches and registry downloads are not inspected. Their dependency **availability is unverified**; local path and lockfile problems are still checked.
+- The `node.manager.engines.npm` finding compares the existing npm version probe with the supported semantic version range in `engines.npm`. An unsupported rule gets a review warning. With an unverified Windows wrapper, `node.manager.unknown` explains why the comparison was skipped. A separate `packageManager` pin can also apply.
 - Node package checks establish presence, not installed version or transitive integrity. Yarn PnP is recognized but not executed. Package-manager `.cmd`/`.bat` wrappers on Windows are recognized without version execution, so their versions may be unverified.
 - Python supports a common subset of PEP 440 and plain requirements. Conditional markers, direct URLs, nested requirement files, complex Poetry specifications, legacy setup declarations, optional dependency groups, Conda, and external environments are not fully evaluated. Local metadata does not prove importability.
 - Numeric pins are checked offline. Moving aliases such as `lts/*`, `stable`, and `nightly` require manual review.
