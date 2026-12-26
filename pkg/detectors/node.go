@@ -105,6 +105,11 @@ func (Node) Detect(ctx context.Context, c *diagnostic.Context) []diagnostic.Find
 	mt, mf := runtimeFinding(ctx, c, manager, "node.manager")
 	mf.Category = diagnostic.Dependencies
 	f = append(f, mf)
+	if rule, declared := p.Engines["npm"]; declared && manager == "npm" && mt.Available && mt.Version != "" {
+		check := versionFinding("node.manager.engines.npm", "npm", mt.Version, rule, "package.json")
+		check.Category = diagnostic.Dependencies
+		f = append(f, check)
+	}
 	if p.PackageManager != "" {
 		if m := managerDeclaration.FindStringSubmatch(p.PackageManager); len(m) > 0 {
 			if mt.Version != "" {
